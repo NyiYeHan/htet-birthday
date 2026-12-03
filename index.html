@@ -202,9 +202,9 @@ button{font:inherit;color:inherit}
   <!-- COVER -->
   <section class="scr on" id="cover" aria-label="Cover">
     <p class="eyebrow">A gift for you</p>
-    <h1>Happy birthday, <span class="red">Htet Arkar Zaw</span>!</h1>
+    <h1>Happy birthday, <span class="red" data-name>Htet Arkar Zaw</span>!</h1>
     <p class="being">for being so <span id="word">bright</span></p>
-    <p style="margin:0;color:var(--mute);font-size:14px">Your friends threw a little party just for you.</p>
+    <p id="coverSub" style="margin:0;color:var(--mute);font-size:14px">Your friends threw a little party just for you.</p>
     <div class="cakewrap" id="cakeCover" role="img" aria-label="3D birthday cake. Drag to spin it."></div>
     <div class="spinhint"><span>Drag to spin the cake</span><button id="spinL" aria-label="Spin left">←</button><button id="spinR" aria-label="Spin right">→</button></div>
     <button class="pill" id="openGift" style="margin-top:6px;min-width:190px;min-height:54px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 9h20M12 9v12M12 9c-2-5-7-5-7-2s5 2 7 2c2 0 7 1 7-2s-5-3-7 2"/></svg>Open my gift</button>
@@ -217,7 +217,7 @@ button{font:inherit;color:inherit}
     <p class="hand" style="font-size:19px;margin:0;color:var(--mute)">Someone left you a letter…</p>
     <button class="env" id="env" aria-label="Open the envelope" style="border:0;background:none;padding:0">
       <span class="back"></span>
-      <span class="letter"><span class="hand" style="font-size:20px;color:#b0143a;display:block">Dear Htet Arkar Zaw,</span><span style="font-family:Padauk,sans-serif;font-size:16px;color:#b0143a;display:block;margin-top:6px;line-height:1.8">မင်္ဂလာမွေးနေ့ပါ။ မွေးနေ့မှာ ပျော်ရွှင်ပါစေ…</span></span>
+      <span class="letter"><span class="hand" id="peekGreet" style="font-size:20px;color:#b0143a;display:block">Dear Htet Arkar Zaw,</span><span id="peekLine" style="font-family:Padauk,sans-serif;font-size:16px;color:#b0143a;display:block;margin-top:6px;line-height:1.8">မင်္ဂလာမွေးနေ့ပါ။ မွေးနေ့မှာ ပျော်ရွှင်ပါစေ…</span></span>
       <span class="front"></span><span class="flap"></span>
       <span class="seal"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3-2 7-10 13Z" fill="#f6b3c2"/></svg></span>
       <span class="tapme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8163c" stroke-width="2" stroke-linecap="round"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v4c0 4-3 7-6 7s-4-1-6-4l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L9 13"/></svg>Tap to open</span>
@@ -308,9 +308,9 @@ button{font:inherit;color:inherit}
   <section class="scr" id="s9" aria-label="The wish">
     <div class="cakewrap" id="cakeSmall" role="img" aria-label="Birthday cake"></div>
     <p class="eyebrow">Wish made</p>
-    <h1>Happy birthday,<br><span class="red">Htet Arkar Zaw</span>!</h1>
-    <p style="font-family:Padauk,sans-serif;font-size:18px;margin:0;line-height:1.8;color:var(--ink)">အသက်ကြီးလာတာ မဟုတ်ဘူး — Level up ဖြစ်တာ!</p>
-    <p class="hand" style="font-size:20px;margin:0;line-height:1.2">With all our love, your friends</p>
+    <h1>Happy birthday,<br><span class="red" data-name>Htet Arkar Zaw</span>!</h1>
+    <p id="finalLine" style="font-family:Padauk,sans-serif;font-size:18px;margin:0;line-height:1.8;color:var(--ink)">အသက်ကြီးလာတာ မဟုတ်ဘူး — Level up ဖြစ်တာ!</p>
+    <p class="hand" id="finalFrom" style="font-size:20px;margin:0;line-height:1.2">With all our love, your friends</p>
     <div class="chips" id="chips"></div>
     <button class="pill ghost" id="again">↺ Watch again</button>
   </section>
@@ -324,7 +324,7 @@ button{font:inherit;color:inherit}
 
   <div id="sheet" role="dialog" aria-label="Letter">
     <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px"><div style="flex:1"><p class="eyebrow">Open the envelope</p><h2 style="font-size:24px">A letter for you</h2></div><button class="x" id="sheetX" aria-label="Close letter">✕</button></div>
-    <div class="txt my-txt">
+    <div class="txt my-txt" id="letterTxt">
       <p>Dear Htet Arkar Zaw,</p>
       <p>မင်္ဂလာမွေးနေ့ပါ။ မွေးနေ့မှာ ပျော်ရွှင်ပါစေ!</p>
       <p>အသက်တစ်နှစ် ကြီးလာပေမယ့် ချောတာကတော့ မပြောင်းဘူး — နေကာမျက်မှန်ကြောင့်လားတော့ မသိဘူး။</p>
@@ -343,28 +343,22 @@ button{font:inherit;color:inherit}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="cake2.js"></script>
 <script>
-{
-/* ============ CONFIG ============ */
-const CONFIG={
-  name:"Htet Arkar Zaw", from:"your friends",
-  words:["bright","kind","funny","generous","awesome","special"],
-  loves:["မင်းအပြုံးက နေထက်တောင် တောက်လို့ နေကာမျက်မှန် အမြဲတပ်ထားရတာ ဖြစ်မယ်။","ဘယ်နေရာမဆို အိပ်ပျော်နိုင်တဲ့ ကမ္ဘာ့ချန်ပီယံ။","မင်းနဲ့ဆို ပျင်းစရာမရှိဘူး — ရယ်စရာတွေ အလကားရတယ်။","ဓာတ်ပုံ pose ပေးတာ မော်ဒယ်တွေတောင် လက်မြှောက်ရတယ်။","စိတ်ကောင်း၊ သဘောကောင်း၊ အိပ်ရေးလည်း အရမ်းကောင်းတဲ့ သူငယ်ချင်း။"],
-  story:[
-    {t:"Our story",p:"",img:""},
-    {t:"ကျောင်းသားဘဝ",p:"ဆံပင်ဆိုးခဲ့တဲ့ သက်သေ ဓာတ်ပုံ — ဖျက်လို့ မရတော့ဘူးနော်။",img:"story_school.jpg"},
-    {t:"Rockstar ခေတ်",p:"ဆံပင်ရှည်နဲ့ ကိုယ့်ကိုယ်ကို ရော့ခ်စတား ထင်ခဲ့တဲ့နေ့တွေ။",img:"story_rock.jpg"},
-    {t:"မြစ်ကမ်းနားက နေ့တွေ",p:"နေကာမျက်မှန်နဲ့ pose ပေးတာ ပရော်ဖက်ရှင်နယ်။",img:"story_river.jpg"},
-    {t:"ခရီးသွား",p:"အင်္ကျီကတော့ New Orleans ရောက်ပြီးသား။",img:"story_nola.jpg"},
-    {t:"အမြင့်ဆုံးနေရာက",p:"ရှုခင်းလှလှ — နေကာမျက်မှန်က ဒီမှာလည်း ပါလာပြန်ပြီ။",img:"story_hill.jpg"},
-    {t:"ဆက်ရန်…",p:"နောက်အခန်းက ဒီနေ့ကစတယ် — အကောင်းဆုံးနှစ် ဖြစ်ပါစေ!",img:"gift"}],
-  booth:[["booth1.jpg","booth2.jpg","booth3.jpg"]],
-  partyStart:"2026-12-04T18:00:00+07:00", timeZone:"Asia/Bangkok",
-  mapsUrl:"https://maps.app.goo.gl/ibUPQejPnQppXNJg8"
-};
-/* ================================= */
+window.__start=function(CONFIG){
+/* normalise config.json */
+if(Array.isArray(CONFIG.booth)&&!Array.isArray(CONFIG.booth[0]))CONFIG.booth=[CONFIG.booth];
+CONFIG.story=[{t:"Our story",p:"",img:""}].concat(CONFIG.pages||[]).concat([{t:(CONFIG.ending||{}).t||"",p:(CONFIG.ending||{}).p||"",img:"gift"}]);
 const $=id=>document.getElementById(id), reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2400)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* fill the editable text */
+document.title="A Gift for "+CONFIG.name;
+document.querySelectorAll("[data-name]").forEach(e=>e.textContent=CONFIG.name);
+$("word").textContent=(CONFIG.words&&CONFIG.words[0])||"";
+$("coverSub").textContent=CONFIG.coverLine||"";
+{const L=CONFIG.letter||{},lines=L.lines||[];$("peekGreet").textContent=L.greeting||"";$("peekLine").textContent=(lines[0]||"")+(lines.length>1?"…":"");
+ const box=$("letterTxt");box.replaceChildren();const add=(t,st)=>{const p=document.createElement("p");p.textContent=t;if(st)p.style.cssText=st;box.appendChild(p);return p};
+ add(L.greeting||"");lines.forEach(l=>add(l));const sign=add("");sign.style.textAlign="right";sign.append(L.signoff||"",document.createElement("br"),CONFIG.from||"");}
+$("finalLine").textContent=CONFIG.finalLine||"";$("finalFrom").textContent="With all our love, "+(CONFIG.from||"");
 
 /* screens + nav */
 const screens=["cover","s1","s2","s3","s4","s5","s6","s7","s8","s9"].map($);
@@ -510,7 +504,8 @@ $("chips").innerHTML=icons.map((c,i)=>`<button aria-label="Go to ${names[i+1]}" 
 $("chips").onclick=e=>{const b=e.target.closest("button");if(b)go(+b.dataset.g)};
 $("again").onclick=()=>{done=false;fakeLit=total;if(cake)cake.relight();minis();$("blowEb").textContent="Make a wish";$("fillb").style.width="0";$("env").classList.remove("open");$("readBtn").style.visibility="hidden";turn(0);setPlay(true);go(0)};
 go(0);
-}
+};
+fetch("config.json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>window.__start(c)).catch(()=>{document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;inset:auto 0 50% 0;text-align:center;z-index:99">Could not load the birthday settings. Please refresh.</p>')});
 </script>
 </body>
 </html>
