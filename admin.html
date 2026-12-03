@@ -247,7 +247,8 @@ $("save").onclick=async()=>{
     const poll=async()=>{ try{ const r=await fetch("./config.json?v="+Date.now(),{cache:"no-store"}); if(r.ok&&(await r.json()).version===want){ st("Live ✓ Your changes are on the birthday page.","ok"); log("Deployed and live ✓"); $("save").disabled=false; return; } }catch(_){}
       if(Date.now()-t0>240000){ st(hook?"Saved ✓ Still deploying — check the live page in a minute.":"Saved ✓ but not live yet. Add the Render deploy hook (sign out → sign in) or deploy from the Render dashboard.","ok"); $("save").disabled=false; return; } setTimeout(poll,5000); };
     poll();
-  }catch(e){ st("Couldn't save: "+e.message,"err"); log("Error: "+e.message); $("save").disabled=false; if(/^409|^422/.test(e.message)) log("Someone saved at the same time — tap Save again."); }
+  }catch(e){ if(/^403/.test(e.message)) e.message="Your GitHub key can read but not save. On GitHub, edit the key and set Contents to \"Read and write\", then tap Save again."; else if(/^401/.test(e.message)) e.message="Your GitHub key isn't valid any more. Sign out and sign in with a new key.";
+    st("Couldn't save: "+e.message,"err"); log("Error: "+e.message); $("save").disabled=false; if(/^409|^422/.test(e.message)) log("Someone saved at the same time — tap Save again."); }
 };
 if($("tok").value) connect();
 }
