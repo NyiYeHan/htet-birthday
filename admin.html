@@ -62,6 +62,8 @@ ol.steps{margin:6px 0 0;padding-left:20px;font-size:14px}ol.steps li{margin:4px 
     <p class="sub" style="margin:0">Only someone with this key can change the page.</p>
     <label for="tok">GitHub access key <span class="hint">(starts with github_pat_)</span></label>
     <input type="password" id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <label for="hook">Render deploy hook <span class="hint">(optional — makes Save publish instantly; Render → htet-birthday → Settings → Deploy Hook)</span></label>
+    <input type="password" id="hook" autocomplete="off" spellcheck="false" placeholder="https://api.render.com/deploy/srv-…">
     <label class="row" style="font-weight:600;gap:8px"><input type="checkbox" id="remember" checked style="width:20px;height:20px"> Remember on this device</label>
     <div class="row" style="margin-top:12px"><button class="btn" id="connect">Sign in</button><span id="cErr" class="hint" style="color:var(--red)"></span></div>
     <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">How do I get a key? (one time, 2 minutes)</summary>
@@ -138,7 +140,8 @@ const b64utf8=s=>{const b=new TextEncoder().encode(s);let x="";for(let i=0;i<b.l
 const fromb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
 
 /* ---------- sign in ---------- */
-try{ const t=localStorage.getItem("bday_tok"); if(t){ $("tok").value=t; } }catch(_){}
+try{ const t=localStorage.getItem("bday_tok"); if(t){ $("tok").value=t; } $("hook").value=localStorage.getItem("bday_hook")||""; }catch(_){}
+let hook="";
 async function connect(){
   token=$("tok").value.trim(); $("cErr").textContent=""; if(!token){$("cErr").textContent="Paste your key first.";return}
   $("connect").disabled=true; $("connect").textContent="Checking…";
@@ -147,13 +150,14 @@ async function connect(){
     if(!repo.permissions||!repo.permissions.push) throw new Error("This key can read but not change the repository. Give it Contents: Read and write.");
     const f=await gh(`/repos/${OWNER}/${REPO}/contents/config.json?ref=${BRANCH}`);
     cfg=JSON.parse(fromb64(f.content));
-    try{ if($("remember").checked) localStorage.setItem("bday_tok",token); else localStorage.removeItem("bday_tok"); }catch(_){}
+    hook=$("hook").value.trim(); if(hook&&!/^https:\/\/api\.render\.com\/deploy\//.test(hook)) throw new Error("The deploy hook should start with https://api.render.com/deploy/");
+    try{ if($("remember").checked){ localStorage.setItem("bday_tok",token); localStorage.setItem("bday_hook",hook); } else { localStorage.removeItem("bday_tok"); localStorage.removeItem("bday_hook"); } }catch(_){}
     document.body.classList.remove("locked"); fill();
   }catch(e){ $("cErr").textContent=/^401/.test(e.message)?"That key isn't valid (or it expired).":/^404/.test(e.message)?"This key can't see the htet-birthday repository.":e.message; }
   $("connect").disabled=false; $("connect").textContent="Sign in";
 }
 $("connect").onclick=connect; $("tok").addEventListener("keydown",e=>{if(e.key==="Enter")connect()});
-$("logout").onclick=()=>{try{localStorage.removeItem("bday_tok")}catch(_){} location.reload()};
+$("logout").onclick=()=>{try{localStorage.removeItem("bday_tok");localStorage.removeItem("bday_hook")}catch(_){} location.reload()};
 
 /* ---------- form <-> config ---------- */
 const imgURL=p=>pending[p]?"data:image/jpeg;base64,"+pending[p]:"./"+encodeURI(p)+"?v="+(cfg.version||"");
@@ -235,11 +239,13 @@ $("save").onclick=async()=>{
     const t=await gh(`/repos/${OWNER}/${REPO}/git/trees`,{method:"POST",body:JSON.stringify({base_tree:commit.tree.sha,tree})});
     const c=await gh(`/repos/${OWNER}/${REPO}/git/commits`,{method:"POST",body:JSON.stringify({message:"Update birthday page from admin",tree:t.sha,parents:[head]})});
     await gh(`/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`,{method:"PATCH",body:JSON.stringify({sha:c.sha})});
-    log("Saved to GitHub ✓"); pending={}; isDirty=false; renderPages(); renderBooth();
+    log("Saved to GitHub ✓");
+    if(hook){ try{ await fetch(hook,{method:"POST",mode:"no-cors"}); log("Asked Render to deploy ✓"); }catch(_){ log("Couldn't reach the deploy hook — Render will deploy on its own if GitHub is connected."); } }
+    pending={}; isDirty=false; renderPages(); renderBooth();
     st("Saved ✓ Render is deploying… (about 1 minute)");
     const want=cfg.version, t0=Date.now();
     const poll=async()=>{ try{ const r=await fetch("./config.json?v="+Date.now(),{cache:"no-store"}); if(r.ok&&(await r.json()).version===want){ st("Live ✓ Your changes are on the birthday page.","ok"); log("Deployed and live ✓"); $("save").disabled=false; return; } }catch(_){}
-      if(Date.now()-t0>240000){ st("Saved ✓ Still deploying — check the live page in a minute.","ok"); $("save").disabled=false; return; } setTimeout(poll,5000); };
+      if(Date.now()-t0>240000){ st(hook?"Saved ✓ Still deploying — check the live page in a minute.":"Saved ✓ but not live yet. Add the Render deploy hook (sign out → sign in) or deploy from the Render dashboard.","ok"); $("save").disabled=false; return; } setTimeout(poll,5000); };
     poll();
   }catch(e){ st("Couldn't save: "+e.message,"err"); log("Error: "+e.message); $("save").disabled=false; if(/^409|^422/.test(e.message)) log("Someone saved at the same time — tap Save again."); }
 };
