@@ -488,12 +488,17 @@ $("pWhen").textContent=when;$("dWhen").textContent=when;$("mapBtn").href=/^https
 function tick(){const s=Math.max(0,Math.floor((start-Date.now())/1000));$("cdD").textContent=Math.floor(s/86400);$("cdH").textContent=Math.floor(s%86400/3600);$("cdM").textContent=Math.floor(s%3600/60);$("cdS").textContent=s%60}tick();setInterval(tick,1000);
 
 /* 8 song: Happy Birthday music box */
-let ac=null,master=null,playing=false,loopT=null;
+let ac=null,master=null,playing=false,loopT=null,bus=null,voices=[];
 const N={G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,G5:79};
 const song=[["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]];
-function bell(m,t){const f=440*2**((m-69)/12),o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();o.frequency.value=f;o2.frequency.value=f*3;g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+1.7)}
-function playSong(){let t=ac.currentTime+.08;for(const [n,b] of song){bell(N[n],t);t+=b*.42}loopT=setTimeout(()=>{if(playing)playSong()},(song.reduce((s,x)=>s+x[1],0)*.42+2)*1000)}
-function setPlay(on){try{if(on){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!master){master=ac.createGain();master.gain.value=.6;master.connect(ac.destination)}ac.resume();clearTimeout(loopT);playSong()}else{clearTimeout(loopT);if(ac)ac.suspend()}}catch(e){toast("Music can't play on this device.");on=false}
+function bell(m,t){const f=440*2**((m-69)/12),o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();o.frequency.value=f;o2.frequency.value=f*3;g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(bus);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+1.7);voices.push(o,o2)}
+function playSong(){const mine=bus;voices=voices.filter(v=>v._t>ac.currentTime);let t=ac.currentTime+.08;for(const [n,b] of song){bell(N[n],t);voices.slice(-2).forEach(v=>v._t=t+1.7);t+=b*.42}
+  loopT=setTimeout(()=>{if(playing&&bus===mine)playSong()},(song.reduce((s,x)=>s+x[1],0)*.42+2)*1000)}
+/* stop every queued note right away, so a new Play never overlaps an old one */
+function stopSong(){clearTimeout(loopT);loopT=null;if(!ac)return;const now=ac.currentTime;
+  voices.forEach(v=>{try{v.stop(now)}catch(_){}});voices=[];
+  if(bus){const old=bus;try{old.gain.setValueAtTime(old.gain.value,now);old.gain.linearRampToValueAtTime(0,now+.03)}catch(_){}setTimeout(()=>{try{old.disconnect()}catch(_){}},120)}bus=null}
+function setPlay(on){try{stopSong();if(on){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!master){master=ac.createGain();master.gain.value=.6;master.connect(ac.destination)}ac.resume();bus=ac.createGain();bus.connect(master);playSong()}}catch(e){toast("Music can't play on this device.");on=false}
   playing=on;$("disc").classList.toggle("spin",on);$("arm").classList.toggle("on",on);$("playIco").setAttribute("d",on?"M7 5h4v14H7zM13 5h4v14h-4z":"M8 5v14l11-7z");$("playBtn").setAttribute("aria-label",on?"Pause our song":"Play our song from the beginning");$("mini").classList.add("show");$("miniIco").setAttribute("d",on?"M7 5h4v14H7zM13 5h4v14h-4z":"M8 5v14l11-7z");$("mini").setAttribute("aria-label",on?"Pause music":"Play music")}
 $("playBtn").onclick=()=>{if(playing)setPlay(false);else setPlay(true)};$("mini").onclick=()=>setPlay(!playing);
 
